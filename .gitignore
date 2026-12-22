@@ -1,0 +1,9 @@
+.lake/
+build/
+.colab_sessions.json*
+launcher.log
+colab_remote_build.py
+run_colab_*.sh
+*.tar.gz
+.DS_Store
+__pycache__/

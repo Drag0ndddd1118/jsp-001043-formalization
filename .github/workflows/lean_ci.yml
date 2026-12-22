@@ -1,0 +1,24 @@
+name: Lean 4 Kernel Build & Axiom Audit
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+      - name: Run zero-float extremal abc verifier
+        run: python3 scripts/verify_abc_triples_and_quality.py
+      - name: Fetch Mathlib cache & compile JSP1043 + Submission
+        run: |
+          mkdir -p FtpEvalBench
+          curl -sSfL https://raw.githubusercontent.com/mathdb-lean/problems/924bd70ab97fcf6f1eda41dac7ee1be7e0bc8bda/problems/formal-conjectures/316096/NABC_abc.lean \
+            | sed 's/import MathDBUtil/import Mathlib/' > FtpEvalBench/NABC_abc.lean
+          printf '\n[[lean_lib]]\nname = "FtpEvalBench"\n\n[[lean_lib]]\nname = "Submission"\n\n[[lean_lib]]\nname = "Proof"\n' >> lakefile.toml
+          lake exe cache get
+          lake build JSP1043 Submission Proof
+          lake env lean Proof.lean
